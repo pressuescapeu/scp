@@ -1,0 +1,32 @@
+services:
+  go-app:
+    container_name: go-app
+    build: .
+    environment:
+      DATABASE_URL: "host=go_db user=postgres password=postgres dbname=scp_db sslmode=disable"
+      JWT_SECRET: "super-secret-change-this-in-production-use-strong-random-string"
+    ports:
+      - "8000:8000"
+    depends_on:
+      go_db:
+        condition: service_healthy
+    restart: on-failure
+  go_db:
+    container_name: go_db
+    image: postgres:12
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5450:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata: {}
